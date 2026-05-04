@@ -1,0 +1,34 @@
+# Python缓存文件
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# IDE配置
+.idea/
+
+# 环境变量文件
+.env
+
+# 训练权重
+weights/*.pt
+weights/*.pth
+weights/*.ckpt
+
+# 原始数据和生成数据
+data/wmt18_zh_en/
+data/json/*.json
+data/corpus/*.ch
+data/corpus/*.en
+
+# 分词器训练输出
+tokenizer/*.model
+tokenizer/*.vocab
+tokenizer/logs/
+
+# 日志文件
+*.log
