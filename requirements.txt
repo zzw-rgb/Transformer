@@ -2,4 +2,3 @@ torch
 sentencepiece
 tqdm
 sacrebleu
-datasets

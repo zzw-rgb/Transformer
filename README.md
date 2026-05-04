@@ -39,9 +39,13 @@ pip install -r requirements.txt
 
 如果使用 GPU 训练，需要确保本机已经安装了匹配 CUDA 版本的 PyTorch。
 
-## 数据集说明
+## 数据集下载
 
-本项目使用 WMT18 中英翻译数据集。可以从 Hugging Face 的 [`wmt/wmt18`](https://huggingface.co/datasets/wmt/wmt18) 下载，其中 `zh-en` 子集就是中文到英文翻译任务。也可以参考 TensorFlow Datasets 的 [`wmt18_translate/zh-en`](https://tensorflow.google.cn/datasets/catalog/wmt18_translate) 说明。
+本项目使用 WMT18 中英翻译数据集，原始数据下载地址：
+
+```text
+https://data.statmt.org/wmt18/translation-task/preprocessed/zh-en/corpus.gz
+```
 
 项目中的 `data/prepare_data.py` 默认读取下面这个文件：
 
@@ -49,52 +53,13 @@ pip install -r requirements.txt
 data/wmt18_zh_en/corpus.gz
 ```
 
-这个文件需要保存成三列格式：
-
-```text
-中文句子\t英文句子\t数据来源
-```
-
-下面的命令会从 Hugging Face 下载 WMT18 `zh-en` 训练集，并转换成项目需要的 `corpus.gz` 格式。
-
 ## Windows下载数据集
 
 在 PowerShell 中运行：
 
 ```powershell
 New-Item -ItemType Directory -Force -Path data/wmt18_zh_en
-
-@'
-import gzip
-from datasets import load_dataset
-
-out_file = "data/wmt18_zh_en/corpus.gz"
-max_samples = 500000
-
-dataset = load_dataset("wmt/wmt18", "zh-en", split="train", streaming=True)
-
-count = 0
-with gzip.open(out_file, "wt", encoding="utf-8") as f:
-    for item in dataset:
-        text = item["translation"]
-        zh = text.get("zh", "").strip()
-        en = text.get("en", "").strip()
-
-        if not zh or not en:
-            continue
-
-        f.write(f"{zh}\t{en}\twmt18\n")
-        count += 1
-
-        if count % 10000 == 0:
-            print("已下载样本数:", count)
-
-        if max_samples is not None and count >= max_samples:
-            break
-
-print("数据保存完成:", out_file)
-print("样本数量:", count)
-'@ | python -
+curl.exe -L -o data/wmt18_zh_en/corpus.gz https://data.statmt.org/wmt18/translation-task/preprocessed/zh-en/corpus.gz
 ```
 
 ## Linux或macOS下载数据集
@@ -103,47 +68,22 @@ print("样本数量:", count)
 
 ```bash
 mkdir -p data/wmt18_zh_en
-
-python - <<'PY'
-import gzip
-from datasets import load_dataset
-
-out_file = "data/wmt18_zh_en/corpus.gz"
-max_samples = 500000
-
-dataset = load_dataset("wmt/wmt18", "zh-en", split="train", streaming=True)
-
-count = 0
-with gzip.open(out_file, "wt", encoding="utf-8") as f:
-    for item in dataset:
-        text = item["translation"]
-        zh = text.get("zh", "").strip()
-        en = text.get("en", "").strip()
-
-        if not zh or not en:
-            continue
-
-        f.write(f"{zh}\t{en}\twmt18\n")
-        count += 1
-
-        if count % 10000 == 0:
-            print("已下载样本数:", count)
-
-        if max_samples is not None and count >= max_samples:
-            break
-
-print("数据保存完成:", out_file)
-print("样本数量:", count)
-PY
+curl -L -o data/wmt18_zh_en/corpus.gz https://data.statmt.org/wmt18/translation-task/preprocessed/zh-en/corpus.gz
 ```
 
-默认下载前 `500000` 条样本。如果只想调试，可以把 `max_samples = 500000` 改成 `10000`。如果想下载完整训练集，可以改成：
+如果 Linux 环境没有 `curl`，也可以使用 `wget`：
 
-```python
-max_samples = None
+```bash
+wget -O data/wmt18_zh_en/corpus.gz https://data.statmt.org/wmt18/translation-task/preprocessed/zh-en/corpus.gz
 ```
 
-注意：完整 WMT18 中英训练集非常大，下载、预处理和训练都会比较耗时。建议先用少量样本把完整流程跑通。
+下载完成后确认文件存在：
+
+```text
+data/wmt18_zh_en/corpus.gz
+```
+
+注意：WMT18 中英数据集比较大，下载、预处理和训练都会比较耗时。建议先把 `config.py` 里的 `TRAIN_LIMIT`、`VALID_LIMIT` 和 `TEST_LIMIT` 设置小一点，把完整流程跑通后再训练完整数据。
 
 ## 数据处理流程
 
